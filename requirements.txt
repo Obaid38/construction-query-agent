@@ -1,0 +1,15 @@
+# Core dependencies for Construction POC
+
+# Data processing
+pandas>=2.0.0
+pandasql>=0.7.3
+
+# Configuration
+pyyaml>=6.0
+
+# API calls
+requests>=2.31.0
+
+# Web framework
+fastapi>=0.104.0
+uvicorn>=0.24.0

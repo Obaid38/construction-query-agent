@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NL2SQL Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #d4a373 0%, #8b6f47 100%);
+            padding: 20px;
+        }
+
+        /* If background image exists, it will override the gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('/static/images.jpg') center/contain no-repeat;
+            background-size: 100% 100%;
+            background-attachment: fixed;
+            filter: brightness(0.6) blur(3px);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .suggestions {
+            margin-bottom: 20px;
+        }
+
+        .suggestions-label {
+            color: #34495e;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .suggestion-chip {
+            background: #ecf0f1;
+            border: 1px solid #dfe6e9;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .suggestion-chip:hover {
+            background: #8b6f47;
+            color: white;
+            border-color: #8b6f47;
+            transform: translateY(-1px);
+        }
+
+        .suggestion-chip:active {
+            transform: translateY(0);
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #34495e;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8b6f47;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #8b6f47;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #6d5536;
+        }
+
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .output-section.visible {
+            display: block;
+        }
+
+        .table-info {
+            background: #ecf0f1;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+
+        .table-name {
+            font-weight: 600;
+            color: #8b6f47;
+        }
+
+        .sql-output {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .query-separator {
+            margin: 15px 0;
+            padding: 8px 0;
+            border-top: 1px dashed #7f8c8d;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #8b6f47;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .copy-btn {
+            background: #8b6f47;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #6d5536;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        .test-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .test-input-section {
+            margin-bottom: 20px;
+        }
+
+        .results-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .results-table th {
+            background: #8b6f47;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 2px solid #6d5536;
+        }
+
+        .results-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+
+        .results-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .result-count {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NL2SQL Agent</h1>
+        <p class="subtitle">Ask plain English questions. Get SQL results.</p>
+
+        <div class="suggestions">
+            <div class="suggestions-label">Try asking:</div>
+            <div class="suggestion-chips">
+                <div class="suggestion-chip" onclick="useSuggestion('What are the maximum displacements for Story3?')">Max displacements for Story3</div>
+                <div class="suggestion-chip" onclick="useSuggestion('Show me diaphragm assignments for all stories')">Diaphragm assignments for all stories</div>
+                <div class="suggestion-chip" onclick="useSuggestion('Count unique material types used in the structure')">Count unique material types</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <label for="userQuery">Enter your query</label>
+            <textarea
+                id="userQuery"
+                placeholder="Example: What are the joint displacements for Story4?"
+            ></textarea>
+        </div>
+
+        <button id="generateBtn" onclick="generateQuery()">Generate SQL Query</button>
+
+        <div id="loadingSection" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            Processing your query...
+        </div>
+
+        <div id="errorSection" class="error" style="display: none;"></div>
+
+        <div id="outputSection" class="output-section">
+            <div class="table-info">
+                Selected table: <span class="table-name" id="tableName"></span>
+            </div>
+            <div id="sqlOutput" class="sql-output"></div>
+            <button class="copy-btn" onclick="copyQuery()">Copy Query</button>
+        </div>
+
+        <div id="testSection" class="test-section" style="display: none;">
+            <h2 class="section-title">Test Query on Database</h2>
+
+            <div class="test-input-section">
+                <label for="testQuery">SQL Query</label>
+                <textarea
+                    id="testQuery"
+                    placeholder="Paste or edit your SQL query here..."
+                    style="min-height: 100px;"
+                ></textarea>
+            </div>
+
+            <button id="testBtn" onclick="testQuery()">Execute Query</button>
+
+            <div id="testLoadingSection" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                Executing query...
+            </div>
+
+            <div id="testErrorSection" class="error" style="display: none;"></div>
+
+            <div id="resultsSection" style="display: none;">
+                <div class="results-table-container">
+                    <table class="results-table" id="resultsTable">
+                        <thead id="resultsTableHead"></thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="result-count" id="resultCount"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userQueryInput = document.getElementById('userQuery');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingSection = document.getElementById('loadingSection');
+        const errorSection = document.getElementById('errorSection');
+        const outputSection = document.getElementById('outputSection');
+        const tableName = document.getElementById('tableName');
+        const sqlOutput = document.getElementById('sqlOutput');
+
+        // Test section elements
+        const testSection = document.getElementById('testSection');
+        const testQueryInput = document.getElementById('testQuery');
+        const testBtn = document.getElementById('testBtn');
+        const testLoadingSection = document.getElementById('testLoadingSection');
+        const testErrorSection = document.getElementById('testErrorSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsTableHead = document.getElementById('resultsTableHead');
+        const resultsTableBody = document.getElementById('resultsTableBody');
+        const resultCount = document.getElementById('resultCount');
+
+        let currentTableName = '';
+
+        // Function to use a suggested query
+        function useSuggestion(query) {
+            userQueryInput.value = query;
+            userQueryInput.focus();
+        }
+
+        // Allow Enter + Ctrl/Cmd to submit
+        userQueryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                generateQuery();
+            }
+        });
+
+        async function generateQuery() {
+            const query = userQueryInput.value.trim();
+
+            if (!query) {
+                showError('Please enter a query');
+                return;
+            }
+
+            // Reset UI
+            hideError();
+            hideOutput();
+            showLoading();
+            disableButton();
+
+            try {
+                const response = await fetch('/api/generate-query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ user_query: query }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to generate query');
+                }
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Unknown error occurred');
+                }
+
+                // Display results
+                tableName.textContent = data.selected_table;
+                currentTableName = data.selected_table;
+
+                if (data.sql_queries.length === 1) {
+                    sqlOutput.textContent = data.sql_queries[0];
+                } else {
+                    sqlOutput.innerHTML = data.sql_queries
+                        .map((q, i) => `Query ${i + 1}:\n${q}`)
+                        .join('\n\n---\n\n');
+                }
+
+                showOutput();
+                showTestSection();
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                hideLoading();
+                enableButton();
+            }
+        }
+
+        function showLoading() {
+            loadingSection.style.display = 'block';
+        }
+
+        function hideLoading() {
+            loadingSection.style.display = 'none';
+        }
+
+        function showError(message) {
+            errorSection.textContent = message;
+            errorSection.style.display = 'block';
+        }
+
+        function hideError() {
+            errorSection.style.display = 'none';
+        }
+
+        function showOutput() {
+            outputSection.classList.add('visible');
+        }
+
+        function hideOutput() {
+            outputSection.classList.remove('visible');
+        }
+
+        function disableButton() {
+            generateBtn.disabled = true;
+        }
+
+        function enableButton() {
+            generateBtn.disabled = false;
+        }
+
+        function showTestSection() {
+            testSection.style.display = 'block';
+        }
+
+        function copyQuery() {
+            const queryText = sqlOutput.textContent;
+            navigator.clipboard.writeText(queryText).then(() => {
+                // Update button text temporarily
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+
+                // Also populate the test query input
+                testQueryInput.value = queryText;
+            }).catch(err => {
+                showTestError('Failed to copy query');
+            });
+        }
+
+        async function testQuery() {
+            const query = testQueryInput.value.trim();
+
+            if (!query) {
+                showTestError('Please enter a SQL query');
+                return;
+            }
+
+            if (!currentTableName) {
+                showTestError('No table selected. Generate a query first.');
+                return;
+            }
+
+            // Reset UI
+            hideTestError();
+            hideResults();
+            showTestLoading();
+            disableTestButton();
+
+            try {
+                const response = await fetch('/api/test-query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        table_name: currentTableName,
+                        sql_query: query
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to execute query');
+                }
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Unknown error occurred');
+                }
+
+                // Display results
+                displayResults(data.columns, data.rows, data.row_count);
+
+            } catch (error) {
+                showTestError(error.message);
+            } finally {
+                hideTestLoading();
+                enableTestButton();
+            }
+        }
+
+        function displayResults(columns, rows, rowCount) {
+            // Create table header
+            resultsTableHead.innerHTML = '<tr>' +
+                columns.map(col => `<th>${col}</th>`).join('') +
+                '</tr>';
+
+            // Create table body
+            resultsTableBody.innerHTML = rows
+                .map(row => '<tr>' +
+                    row.map(cell => `<td>${cell !== null ? cell : 'NULL'}</td>`).join('') +
+                    '</tr>'
+                ).join('');
+
+            // Update result count
+            const displayCount = rows.length;
+            if (displayCount < rowCount) {
+                resultCount.textContent = `Showing first ${displayCount} of ${rowCount} rows`;
+            } else {
+                resultCount.textContent = `${rowCount} row${rowCount !== 1 ? 's' : ''} returned`;
+            }
+
+            showResults();
+        }
+
+        function showTestLoading() {
+            testLoadingSection.style.display = 'block';
+        }
+
+        function hideTestLoading() {
+            testLoadingSection.style.display = 'none';
+        }
+
+        function showTestError(message) {
+            testErrorSection.textContent = message;
+            testErrorSection.style.display = 'block';
+        }
+
+        function hideTestError() {
+            testErrorSection.style.display = 'none';
+        }
+
+        function showResults() {
+            resultsSection.style.display = 'block';
+        }
+
+        function hideResults() {
+            resultsSection.style.display = 'none';
+        }
+
+        function disableTestButton() {
+            testBtn.disabled = true;
+        }
+
+        function enableTestButton() {
+            testBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

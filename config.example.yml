@@ -1,0 +1,36 @@
+# NL2SQL Structural Agent — Configuration
+# Copy this file to config.yml and fill in your values.
+# Set GROK_API_KEY in your .env file (never commit the real key).
+
+# Grok API Configuration
+grok:
+  api_key: ""  # Leave empty — loaded from GROK_API_KEY environment variable
+  base_url: "https://api.x.ai/v1"
+  model: "grok-2-1212"
+
+# Paths
+paths:
+  csv_folder: "data_csv"
+  metadata_output: "table_metadata.json"
+  metadata_condensed: "table_metadata_condensed.json"
+
+# Metadata Generation Settings
+metadata:
+  sample_rows: 3  # Number of sample rows to include
+  max_description_tokens: 100  # Max tokens for table description generation
+
+  # Test Mode - set limit to a number (e.g., 5) to process only first N tables
+  # Set to null or 0 to process ALL tables
+  test_mode_limit: null  # Process only first 5 tables for testing
+
+# Router LLM Settings (First LLM call - selects which table)
+router:
+  model: "grok-2-1212"  # Fast and cheap model for table selection
+  temperature: 0.1  # Low temperature for consistent selection
+  max_tokens: 100  # Only needs to output a table name
+
+# Query Generator LLM Settings (Second LLM call - generates SQL)
+query_generator:
+  model: "grok-3-fast"  # Main model for SQL generation
+  temperature: 0.2  # Low temperature for accurate SQL
+  max_tokens: 500  # Enough for complex SQL queries

@@ -1,0 +1,53 @@
+# Sample Queries
+# Based on the 117 tables loaded in this demo dataset
+
+## Beam & Column Forces
+1. Show me all beam forces for Story4
+2. Get column forces in Story3
+3. Display maximum moments for beams in Story2
+4. Show me shear forces for columns in the ground floor
+
+## Joint Displacements & Drifts
+5. What are the joint displacements for Story4?
+6. Show me story drifts for all stories
+7. Get joint reactions at base level
+8. Display maximum displacements across all stories
+
+## Material Properties
+9. Show me concrete material properties
+10. Get steel material data for A992Fy50
+11. Display all rebar specifications
+
+## Load Cases & Combinations
+12. Show me all load combination definitions
+13. Get dead load patterns
+14. Display seismic load combinations
+
+## Area & Slab Design
+15. Show me diaphragm assignments for all stories
+16. Get slab design preferences
+17. Display area forces for Story4
+
+## Advanced Queries
+18. Show me modal periods and frequencies
+19. Get base reactions for all load cases
+20. Display story forces and shear distribution
+
+## Aggregate & Statistical Queries
+21. How many beams are in Story4?
+22. What is the total weight of all structural elements?
+23. Show me the average displacement for each story
+24. What is the maximum moment in beams across all stories?
+25. Count the number of columns per story
+26. What is the sum of all base reactions for load case DEAD?
+27. Show me the average and maximum drift for each story
+28. What is the total mass by diaphragm?
+29. Count unique material types used in the structure
+30. Show me the minimum and maximum periods for all modes
+
+## GROUP BY Queries
+31. Show me total forces grouped by story
+32. Count elements grouped by material type
+33. Show average displacement grouped by load case
+34. Sum base reactions grouped by case type
+35. Count beams and columns by story level

@@ -1,0 +1,50 @@
+# Data directories and files (user-provided, not committed)
+data_csv/
+*.db
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+
+# Generated artifacts (recreated by the setup scripts)
+table_metadata.json
+table_metadata_condensed.json
+table_mapping.json
+
+# Secrets — never commit
+config.yml
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE and local tooling
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables (handled above with config.yml)
